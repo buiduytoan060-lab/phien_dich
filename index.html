@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Phiên dịch Việt ⇄ Nhật</title>
+<meta name="theme-color" content="#111418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Phiên dịch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#111418; --panel:#1a1f26; --panel2:#222934; --line:#2e3744; --text:#e8edf3;
+  --muted:#8c99a8; --vi:#2f9e6e; --ja:#d6455c; --accent:#4c8dff; --warn:#f0b429;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;
+  padding:var(--sat) var(--sar) 0 var(--sal)}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 0;font-weight:600;white-space:nowrap}
+.status{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-right:auto;min-width:0;flex:1 1 120px}
+.status span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}
+.dot.on{background:#3fb37f;box-shadow:0 0 8px #3fb37f;animation:pulse 1.2s infinite}
+.dot.err{background:var(--ja)}
+@keyframes pulse{50%{opacity:.4}}
+.tog{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:9px;
+  padding:7px 10px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;min-height:36px}
+.tog.on{border-color:var(--accent);background:#1d2b45}
+.tog .lb{margin-left:4px}
+@media (max-width:720px){ .tog .lb{display:none} header h1{display:none} }
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px;min-height:0}
+main.stack{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:820px), (orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane.rot{transform:rotate(180deg)}
+.pane.listen{border-color:var(--c)}
+.pane[data-lang=vi]{--c:var(--vi)} .pane[data-lang=ja]{--c:var(--ja)}
+.pane-h{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.flag{font-weight:700;font-size:15px;color:var(--c)}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.tag:empty{display:none}
+.pane-h .sp{flex:1}
+.ico{background:none;border:none;color:var(--muted);cursor:pointer;font-size:17px;padding:4px 8px;border-radius:8px;min-width:36px;min-height:34px}
+.ico:active{background:var(--panel2)}
+.out{flex:1;overflow:auto;padding:12px 14px;min-height:0;-webkit-overflow-scrolling:touch}
+.main-text{font-size:clamp(22px,5.2vw,40px);line-height:1.35;word-break:break-word;white-space:pre-wrap}
+@media (min-width:821px) and (orientation:landscape){.main-text{font-size:clamp(22px,3vw,40px)}}
+.main-text.interim{opacity:.55}
+.main-text.src{font-size:clamp(17px,4.2vw,24px);color:var(--muted)}
+.reading{margin-top:8px;color:var(--warn);font-size:clamp(14px,3.6vw,19px);font-style:italic}
+.hint{color:var(--muted);font-size:15px;line-height:1.6}
+.hint kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.pane-f{display:flex;gap:8px;padding:8px;border-top:1px solid var(--line);align-items:center}
+textarea{flex:1;min-width:0;resize:none;background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:10px 11px;font:inherit;font-size:16px;height:46px}
+textarea:focus{outline:none;border-color:var(--accent)}
+.mic{flex:none;width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;font-size:27px;color:#fff;background:var(--c);
+  display:flex;align-items:center;justify-content:center;transition:transform .1s;touch-action:manipulation}
+.mic:active{transform:scale(.93)}
+.mic.live{animation:ring 1.1s infinite}
+.mic.next{outline:3px dashed var(--c);outline-offset:4px}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+.bar{padding:6px 8px calc(6px + var(--sab));display:flex;gap:8px;justify-content:center;border-top:1px solid var(--line)}
+.bar .tog{flex:1;max-width:260px;min-height:44px;font-size:15px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line);
+  transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;z-index:10;
+  padding:var(--sat) var(--sar) var(--sab) 0}
+.drawer.open{transform:none}
+.drawer-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.drawer-h b{flex:1}
+.drawer-b{flex:1;overflow:auto;padding:12px}
+.hist-item{border-bottom:1px solid var(--line);padding:8px 2px}
+.hist-item .t{font-size:11px;color:var(--muted)}
+.hist-item .a{color:var(--muted);font-size:14px;margin-top:2px}
+.hist-item .b{font-size:17px;margin-top:2px}
+.gl-row{display:flex;gap:6px;margin-bottom:6px}
+.gl-row input{flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:16px}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row>div{flex:1}
+.row select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(80px + var(--sab));transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🇻🇳 ⇄ 🇯🇵 Phiên dịch</h1>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Sẵn sàng</span></div>
+  <button class="tog" id="tAlt" title="Tự luân phiên: người này nói xong, app tự chuyển sang nghe ngôn ngữ kia">⇄<span class="lb">Luân phiên</span></button>
+  <button class="tog" id="tTts" title="Đọc to bản dịch">🔊<span class="lb">Đọc to</span></button>
+  <button class="tog" id="tRot" title="Lật ngược khung tiếng Nhật để người đối diện đọc">🔄<span class="lb">Đối diện</span></button>
+  <button class="tog" id="bMenu" title="Cài đặt, thuật ngữ, lịch sử">☰</button>
+</header>
+
+<main id="main">
+  <section class="pane" data-lang="ja" id="pane-ja">
+    <div class="pane-h">
+      <span class="flag">日本語</span><span class="tag" id="role-ja"></span><span class="sp"></span>
+      <button class="ico" data-act="speak" title="もう一度読む">🔊</button>
+      <button class="ico" data-act="copy" title="コピー">📋</button>
+    </div>
+    <div class="out" id="out-ja">
+      <div class="hint">🎤 を押して<b>日本語</b>で話してください。ベトナム語に通訳します。</div>
+    </div>
+    <div class="pane-f">
+      <textarea id="in-ja" placeholder="日本語で入力…" enterkeyhint="send"></textarea>
+      <button class="mic" id="mic-ja" title="日本語で話す (F2)">🎤</button>
+    </div>
+  </section>
+
+  <section class="pane" data-lang="vi" id="pane-vi">
+    <div class="pane-h">
+      <span class="flag">Tiếng Việt</span><span class="tag" id="role-vi"></span><span class="sp"></span>
+      <button class="ico" data-act="speak" title="Đọc lại">🔊</button>
+      <button class="ico" data-act="copy" title="Chép">📋</button>
+    </div>
+    <div class="out" id="out-vi">
+      <div class="hint">Bấm 🎤 và nói <b>tiếng Việt</b>, chữ tiếng Nhật hiện ngay khi đang nói.<br>
+      Bật <b>⇄ Luân phiên</b>: bạn nói xong, app tự chuyển sang nghe tiếng Nhật, rồi lại về tiếng Việt.<br>
+      <span id="kbdHint">Phím: <kbd>F1</kbd> Việt · <kbd>F2</kbd> Nhật · <kbd>Esc</kbd> dừng</span></div>
+    </div>
+    <div class="pane-f">
+      <textarea id="in-vi" placeholder="Gõ tiếng Việt…" enterkeyhint="send"></textarea>
+      <button class="mic" id="mic-vi" title="Nói tiếng Việt (F1)">🎤</button>
+    </div>
+  </section>
+</main>
+<div class="bar"><button class="tog" id="bStop">⏹ Dừng nghe</button></div>
+
+<aside class="drawer" id="dMenu">
+  <div class="drawer-h"><b>Cài đặt</b><button class="tog" data-close>✕</button></div>
+  <div class="drawer-b">
+    <div class="row"><div>Nghe liên tục<div class="small">Không cần bấm lại sau mỗi câu (khi tắt Luân phiên)</div></div>
+      <button class="tog" id="tCont">Tắt</button></div>
+    <div class="row"><div>Tốc độ đọc</div>
+      <select id="rate"><option value="0.8">Chậm</option><option value="1">Vừa</option><option value="1.2">Nhanh</option></select></div>
+    <div class="row"><div>📖 Thuật ngữ riêng<div class="small">Cặp từ cố định Việt ⇄ Nhật</div></div>
+      <button class="tog" id="bGloss">Mở</button></div>
+    <div class="row"><div>🕘 Lịch sử hội thoại</div><button class="tog" id="bHist">Mở</button></div>
+    <div class="row" id="rowQuit"><div>Tắt app trên máy tính</div><button class="tog" id="bQuit">⏻ Tắt</button></div>
+    <p class="small" style="margin-top:14px">Nhận giọng nói do trình duyệt làm (Safari/Chrome gửi âm thanh tới Apple/Google).
+      Bản dịch do Google Translate làm. Không dùng cho nội dung mật.</p>
+    <p class="small" id="ver"></p>
+  </div>
+</aside>
+
+<aside class="drawer" id="dHist">
+  <div class="drawer-h"><b>🕘 Lịch sử</b>
+    <button class="tog" id="hCopy">📋 Chép hết</button>
+    <button class="tog" id="hClear">🗑</button>
+    <button class="tog" data-close>✕</button></div>
+  <div class="drawer-b" id="histList"></div>
+</aside>
+
+<aside class="drawer" id="dGloss">
+  <div class="drawer-h"><b>📖 Thuật ngữ riêng</b><button class="tog" data-close>✕</button></div>
+  <div class="drawer-b">
+    <p class="small">Việt → Nhật: từ trong câu nói được thay bằng từ Nhật trước khi dịch.
+      Nhật → Việt: dịch cả câu rồi sửa từ máy dịch sai thành từ trong bảng. Lưu trên máy này.</p>
+    <div id="glList"></div>
+    <button class="tog" id="glAdd">＋ Thêm dòng</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+{
+const $ = s => document.querySelector(s);
+const OTHER = {vi:"ja", ja:"vi"};
+const REC_LANG = {vi:"vi-VN", ja:"ja-JP"};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const LOCAL = ["127.0.0.1","localhost"].includes(location.hostname);   // chạy bằng phien_dich.py trên PC
+
+// ---------- lưu cài đặt trên máy
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("pd_"+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("pd_"+k, JSON.stringify(v)); }catch(e){} },
+};
+const cfg = {
+  alt: store.get("alt", true), tts: store.get("tts", true), cont: store.get("cont", true),
+  rot: store.get("rot", false), rate: String(store.get("rate", "1")),
+};
+const DEFAULT_GLOSS = [
+  ["dầm","梁"],["cột","柱"],["bản mã","ガセットプレート"],["bu lông","ボルト"],
+  ["mối hàn","溶接"],["bản vẽ gia công","加工図"],["bản vẽ lắp dựng","建方図"],["thép","鉄骨"],
+];
+let gloss = store.get("gloss", DEFAULT_GLOSS);
+let history = store.get("history", []);
+
+// ---------- tiện ích
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+function setStatus(msg, state){ $("#status").textContent=msg; $("#dot").className="dot"+(state?" "+state:""); }
+const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const word = s => new RegExp("(?<![\\p{L}\\p{N}])"+reEsc(s)+"(?![\\p{L}\\p{N}])", "giu");
+
+// ---------- dịch: gọi thẳng Google Translate từ trình duyệt (cho phép CORS), dự phòng MyMemory
+const cache = new Map();
+async function getJSON(url){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 7000);
+  try{ const r = await fetch(url, {signal:ctl.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function google(q, sl, tl){
+  const d = await getJSON(`https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&dt=rm&sl=${sl}&tl=${tl}&q=${encodeURIComponent(q)}`);
+  let text = "", reading = "", readingSrc = "";
+  for(const seg of d[0] || []){
+    if(seg[0] != null) text += seg[0];
+    else { reading = seg[2] || ""; readingSrc = seg[3] || ""; }   // đoạn phiên âm: [null,null,đích,nguồn]
+  }
+  return {text, reading, readingSrc};
+}
+async function mymemory(q, sl, tl){
+  const d = await getJSON(`https://api.mymemory.translated.net/get?langpair=${sl}|${tl}&q=${encodeURIComponent(q.slice(0,480))}`);
+  return {text: d.responseData.translatedText, reading:"", readingSrc:""};
+}
+async function callApi(q, sl, tl){
+  q = q.trim(); if(!q) return {text:"", reading:"", readingSrc:""};
+  const key = sl+tl+q;
+  if(cache.has(key)) return cache.get(key);
+  let err;
+  for(const fn of [google, mymemory]){
+    try{ const r = await fn(q, sl, tl); if(r.text){ cache.set(key, r); if(cache.size>1500) cache.delete(cache.keys().next().value); return r; } }
+    catch(e){ err = e; }
+  }
+  throw new Error(navigator.onLine===false ? "mất mạng" : (err && err.message) || "không dịch được");
+}
+
+// ---------- thuật ngữ
+// Việt→Nhật: thay từ Việt bằng từ Nhật ngay trong câu gốc (máy dịch giữ nguyên chữ Nhật lẫn trong câu Việt).
+// Nhật→Việt: KHÔNG thay trước được, câu Nhật lẫn chữ Việt bị dịch hỏng hẳn ("この dầm の…" → "Mối tình hàn gắn…").
+//   Nên dịch cả câu, rồi lấy cách máy dịch riêng từ đó (梁 → "chùm tia") và thay bằng từ trong bảng ("dầm").
+const glossPairs = () => gloss.filter(p=>p[0].trim()&&p[1].trim()).map(p=>[p[0].trim(),p[1].trim()]);
+function preGlossVi(text){
+  for(const [vi,ja] of glossPairs().sort((a,b)=>b[0].length-a[0].length)) text = text.replace(word(vi), ja);
+  return text;
+}
+async function postGlossJa(src, out){
+  for(const [vi,ja] of glossPairs().filter(([,ja])=>src.includes(ja)).sort((a,b)=>b[1].length-a[1].length)){
+    if(out.toLowerCase().includes(vi.toLowerCase())) continue;          // máy đã dịch đúng
+    let g; try{ g = (await callApi(ja, "ja", "vi")).text.trim(); }catch(e){ continue; }
+    if(!g || vi.toLowerCase().includes(g.toLowerCase())) continue;      // vd "hàn" ⊂ "mối hàn": thay sẽ lặp chữ
+    out = out.replace(word(g), vi);
+  }
+  return out;
+}
+async function translate(text, from){
+  if(from === "vi") return callApi(preGlossVi(text), "vi", "ja");
+  const j = await callApi(text, "ja", "vi");
+  return {...j, text: await postGlossJa(text, j.text)};
+}
+
+// ---------- hiển thị
+const last = {vi:"", ja:""};
+function render(lang, text, o={}){
+  last[lang] = text;
+  let h = `<div class="main-text ${o.interim?"interim":""} ${o.src?"src":""}">${esc(text)}</div>`;
+  if(o.reading) h += `<div class="reading">${esc(o.reading)}</div>`;
+  $("#out-"+lang).innerHTML = h;
+  $("#role-"+lang).textContent = o.src ? (lang==="vi"?"bạn nói":"話した内容") : (lang==="vi"?"bản dịch":"翻訳");
+}
+const seq = {vi:0, ja:0};
+let liveT = null;
+function liveTranslate(from, text){
+  render(from, text, {src:true, interim:true});
+  clearTimeout(liveT);
+  liveT = setTimeout(async ()=>{
+    const id = ++seq[from];
+    try{
+      const j = await translate(text, from);
+      if(id === seq[from]) render(OTHER[from], j.text, {interim:true, reading: from==="vi" ? j.reading : ""});
+    }catch(e){}            // lỗi tạm khi đang nói: bỏ qua, câu chốt sẽ dịch lại
+  }, 180);
+}
+async function commit(from, text){
+  text = text.trim(); if(!text) return;
+  clearTimeout(liveT);
+  const id = ++seq[from];
+  render(from, text, {src:true});
+  try{
+    const j = await translate(text, from);
+    if(id !== seq[from]) return;
+    const to = OTHER[from];
+    render(to, j.text, {reading: from==="vi" ? j.reading : ""});
+    if(from==="ja" && j.readingSrc) render(from, text, {src:true, reading:j.readingSrc});  // romaji câu Nhật gốc
+    addHistory(from, text, j.text);
+    if(cfg.tts) speak(j.text, to);
+  }catch(e){ setStatus("Lỗi dịch: "+e.message, "err"); }
+}
+
+// ---------- đọc to
+let voices = [];
+const loadVoices = () => { voices = speechSynthesis.getVoices(); };
+if(window.speechSynthesis){ speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+function pickVoice(lang){
+  const vs = voices.filter(v => v.lang.replace("_","-").toLowerCase().startsWith(lang));
+  return vs.find(v=>/natural|online|premium|enhanced/i.test(v.name)) || vs.find(v=>/google/i.test(v.name)) || vs[0] || null;
+}
+let speaking = false, resumeLang = null, warnedVoice = {};
+function speak(text, lang){
+  if(!text || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = REC_LANG[lang]; u.rate = parseFloat(cfg.rate);
+  const v = pickVoice(lang);
+  if(v) u.voice = v;
+  else if(!warnedVoice[lang]){ warnedVoice[lang]=1; toast(lang==="ja" ? "Máy chưa có giọng đọc tiếng Nhật" : "Máy chưa có giọng đọc tiếng Việt"); }
+  pauseRec();                                // micro không thu lại tiếng loa
+  speaking = true;
+  u.onend = u.onerror = () => { speaking = false; resumeAfterTts(); };
+  speechSynthesis.speak(u);
+}
+function unlockTts(){                        // iOS: lần đọc đầu phải xảy ra trong một lần chạm
+  if(unlockTts.done || !window.speechSynthesis) return; unlockTts.done = true;
+  const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u);
+}
+
+// ---------- nhận giọng nói
+// Trình duyệt (Safari iPhone, Chrome) chỉ nghe ĐÚNG MỘT ngôn ngữ mỗi lần. "Luân phiên" = sau mỗi câu
+// chốt, tự chuyển sang nghe ngôn ngữ kia, vì trong hội thoại 2 người thường thay phiên nhau nói.
+let rec = null, listenLang = null;
+function setMicUI(){
+  for(const l of ["vi","ja"]){
+    $("#mic-"+l).classList.toggle("live", listenLang===l && !!rec);
+    $("#mic-"+l).classList.toggle("next", listenLang===l && !rec);
+    $("#pane-"+l).classList.toggle("listen", listenLang===l);
+  }
+}
+function startRec(lang, auto=false){
+  if(!SR){ setStatus("Trình duyệt này không nhận giọng nói, dùng Safari (iPhone) hoặc Chrome/Edge", "err"); return; }
+  killRec();
+  listenLang = lang;
+  const r = new SR();
+  r.lang = REC_LANG[lang];
+  r.continuous = !IS_IOS && !cfg.alt && cfg.cont;   // iOS: continuous hay lặp chữ, để mỗi câu một phiên
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+  r.interim = ""; r.done = false; r.auto = auto;
+  r.onstart = () => { setStatus(lang==="vi" ? "Đang nghe tiếng Việt…" : "日本語を聞いています…", "on"); setMicUI(); };
+  r.onresult = ev => {
+    let interim = "";
+    for(let i=ev.resultIndex; i<ev.results.length; i++){
+      const res = ev.results[i], t = res[0].transcript;
+      if(res.isFinal){ r.interim = ""; r.done = true; commit(lang, t); }
+      else interim += t;
+    }
+    if(interim.trim()){ r.interim = interim; liveTranslate(lang, interim); }
+  };
+  r.onerror = ev => {
+    const m = {"not-allowed":"Chưa cho phép micro. iPhone: Cài đặt › Safari › Micrô › Cho phép",
+               "service-not-allowed":"Nhận giọng nói bị tắt. iPhone: Cài đặt › Cài đặt chung › Bàn phím › bật Đọc chính tả",
+               "network":"Lỗi mạng khi nhận giọng nói", "audio-capture":"Không tìm thấy micro"}[ev.error];
+    if(r.auto && ev.error==="not-allowed"){ r.needTap = true; return; }   // tự bật lại bị chặn: chờ chạm, không phải cấm micro
+    if(m){ setStatus(m, "err"); r.fatal = ev.error !== "network"; }
+  };
+  r.onend = () => {
+    if(rec !== r) return;
+    rec = null;
+    if(r.interim.trim()){ r.done = true; commit(lang, r.interim); }   // iOS đôi khi kết thúc mà không gửi isFinal
+    if(r.needTap){ needTap(lang); return; }
+    if(r.fatal || listenLang !== lang){ if(r.fatal) listenLang = null; setMicUI(); return; }
+    const next = (cfg.alt && r.done) ? OTHER[lang] : (cfg.alt || cfg.cont) ? lang : null;
+    listenLang = next; setMicUI();
+    if(!next){ setStatus("Đã dừng"); return; }
+    if(speaking) resumeLang = next;        // chờ đọc xong mới nghe tiếp
+    else setTimeout(()=>{ if(listenLang===next && !rec && !speaking) tryStart(next); }, 150);
+  };
+  rec = r;
+  try{ r.start(); }catch(e){ rec = null; setMicUI(); throw e; }
+}
+function tryStart(lang){
+  // Tự bật lại micro không qua lần chạm: Chrome cho phép, Safari iPhone có lúc từ chối -> nháy nút chờ người chạm.
+  try{ startRec(lang, true); }catch(e){ needTap(lang); }
+}
+function needTap(lang){
+  listenLang = lang; setMicUI();
+  setStatus(lang==="vi" ? "Chạm 🎤 xanh để nói tiếng Việt" : "Chạm 🎤 đỏ: 日本語で話す", "");
+}
+function killRec(){ if(rec){ const r = rec; rec = null; r.onend = null; try{ r.abort(); }catch(e){} } }
+function pauseRec(){ if(rec){ const l = listenLang; killRec(); resumeLang = l; setMicUI(); } }
+function resumeAfterTts(){
+  const l = resumeLang; resumeLang = null;
+  if(l && listenLang === l && !rec) tryStart(l);
+}
+function stopAll(){
+  listenLang = null; resumeLang = null; killRec(); setMicUI(); setStatus("Đã dừng");
+}
+function onMic(lang){
+  unlockTts();
+  if(listenLang===lang && rec){ stopAll(); return; }   // đang nghe đúng ngôn ngữ này -> bấm lại là dừng
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  speaking = false;
+  try{ startRec(lang); }catch(e){ setStatus("Không bật được micro: "+e.message, "err"); }
+}
+
+// ---------- lịch sử
+function addHistory(from, src, dst){
+  history.push({t: new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}), from, src, dst});
+  if(history.length > 500) history = history.slice(-500);
+  store.set("history", history);
+  if($("#dHist").classList.contains("open")) renderHistory();
+}
+function renderHistory(){
+  $("#histList").innerHTML = history.length ? history.slice().reverse().map(h =>
+    `<div class="hist-item"><div class="t">${esc(h.t)} · ${h.from==="vi"?"VI → JA":"JA → VI"}</div>
+     <div class="a">${esc(h.src)}</div><div class="b">${esc(h.dst)}</div></div>`).join("")
+    : `<p class="small">Chưa có câu nào.</p>`;
+}
+let clearArmed = 0;
+$("#hClear").onclick = () => {                // không dùng confirm(): một số khung web chặn
+  if(Date.now() - clearArmed < 3000){ history=[]; store.set("history",history); renderHistory(); toast("Đã xoá lịch sử"); }
+  else { clearArmed = Date.now(); toast("Bấm 🗑 lần nữa để xoá hết"); }
+};
+$("#hCopy").onclick = async () => {
+  const txt = history.map(h => `[${h.t}] ${h.from==="vi"?"VI→JA":"JA→VI"}\n${h.src}\n${h.dst}`).join("\n\n");
+  try{ await navigator.clipboard.writeText(txt); toast("Đã chép "+history.length+" câu"); }catch(e){ toast("Không chép được"); }
+};
+
+// ---------- thuật ngữ
+function renderGloss(){
+  $("#glList").innerHTML = `<div class="gl-row small"><span style="flex:1">Tiếng Việt</span><span style="flex:1">日本語</span><span style="width:36px"></span></div>` +
+    gloss.map((p,i)=>`<div class="gl-row"><input data-i="${i}" data-k="0" value="${esc(p[0])}">
+      <input data-i="${i}" data-k="1" value="${esc(p[1])}"><button class="ico" data-del="${i}">✕</button></div>`).join("");
+}
+$("#glList").addEventListener("input", e => { const i=e.target.dataset.i; if(i!==undefined){ gloss[i][e.target.dataset.k]=e.target.value; store.set("gloss",gloss); } });
+$("#glList").addEventListener("click", e => { const i=e.target.dataset.del; if(i!==undefined){ gloss.splice(i,1); store.set("gloss",gloss); renderGloss(); } });
+$("#glAdd").onclick = () => { gloss.push(["",""]); store.set("gloss",gloss); renderGloss(); $("#glList").lastElementChild.querySelector("input").focus(); };
+
+// ---------- ngăn kéo
+function openDrawer(id){ document.querySelectorAll(".drawer").forEach(d=>d.classList.toggle("open", d.id===id)); }
+const closeDrawers = () => document.querySelectorAll(".drawer").forEach(d=>d.classList.remove("open"));
+$("#bMenu").onclick = () => openDrawer($("#dMenu").classList.contains("open") ? "" : "dMenu");
+$("#bHist").onclick = () => { renderHistory(); openDrawer("dHist"); };
+$("#bGloss").onclick = () => { renderGloss(); openDrawer("dGloss"); };
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeDrawers);
+
+// ---------- công tắc
+function applyCfg(){
+  $("#tAlt").classList.toggle("on", cfg.alt);
+  $("#tTts").classList.toggle("on", cfg.tts);
+  $("#tRot").classList.toggle("on", cfg.rot);
+  $("#tCont").classList.toggle("on", cfg.cont); $("#tCont").textContent = cfg.cont ? "Bật" : "Tắt";
+  $("#pane-ja").classList.toggle("rot", cfg.rot);
+  $("#main").classList.toggle("stack", cfg.rot);
+  $("#rate").value = cfg.rate;
+  for(const k in cfg) store.set(k, cfg[k]);
+}
+$("#tAlt").onclick = () => { cfg.alt=!cfg.alt; applyCfg(); toast(cfg.alt ? "Luân phiên: nói xong tự chuyển sang nghe ngôn ngữ kia" : "Tắt luân phiên"); };
+$("#tTts").onclick = () => { cfg.tts=!cfg.tts; if(!cfg.tts && window.speechSynthesis) speechSynthesis.cancel(); unlockTts(); applyCfg(); };
+$("#tCont").onclick = () => { cfg.cont=!cfg.cont; applyCfg(); };
+$("#tRot").onclick = () => { cfg.rot=!cfg.rot; applyCfg(); };
+$("#rate").onchange = e => { cfg.rate=e.target.value; applyCfg(); };
+$("#bStop").onclick = () => { stopAll(); if(window.speechSynthesis) speechSynthesis.cancel(); };
+
+// ---------- khung: micro, ô gõ, đọc lại, chép
+for(const lang of ["vi","ja"]){
+  $("#mic-"+lang).onclick = () => onMic(lang);
+  const ta = $("#in-"+lang);
+  let typeT;
+  ta.addEventListener("input", () => {
+    clearTimeout(typeT);
+    const v = ta.value; if(!v.trim()) return;
+    typeT = setTimeout(async () => {
+      const id = ++seq[lang];
+      try{ const j = await translate(v, lang); if(id===seq[lang]) render(OTHER[lang], j.text, {interim:true, reading: lang==="vi"?j.reading:""}); }catch(e){}
+    }, 350);
+  });
+  ta.addEventListener("keydown", e => {
+    if(e.key==="Enter" && !e.shiftKey && !e.isComposing && e.keyCode!==229){
+      e.preventDefault(); clearTimeout(typeT); unlockTts(); commit(lang, ta.value); ta.value=""; if(IS_IOS) ta.blur();
+    }
+  });
+  $("#pane-"+lang).querySelector("[data-act=speak]").onclick = () => { unlockTts(); speak(last[lang], lang); };
+  $("#pane-"+lang).querySelector("[data-act=copy]").onclick = async () => {
+    try{ await navigator.clipboard.writeText(last[lang]); toast("Đã chép"); }catch(e){ toast("Không chép được"); }
+  };
+}
+document.addEventListener("keydown", e => {
+  if(e.key==="F1"){ e.preventDefault(); onMic("vi"); }
+  else if(e.key==="F2"){ e.preventDefault(); onMic("ja"); }
+  else if(e.key==="Escape"){ stopAll(); if(window.speechSynthesis) speechSynthesis.cancel(); closeDrawers(); }
+});
+document.addEventListener("visibilitychange", () => { if(document.hidden && rec) stopAll(); });
+
+// ---------- chạy trên PC qua phien_dich.py: nhịp tim để đóng cửa sổ thì server tự tắt
+let quitting = false;
+if(LOCAL){
+  const ping = () => fetch("/api/ping").catch(()=>{ if(!quitting) setStatus("Mất kết nối server, chạy lại phien_dich.bat", "err"); });
+  ping(); setInterval(ping, 10000);
+  addEventListener("pagehide", () => navigator.sendBeacon("/api/bye"));
+  $("#bQuit").onclick = async () => {
+    quitting = true; stopAll();
+    try{ await fetch("/api/quit",{method:"POST"}); }catch(e){}
+    window.close(); document.body.innerHTML = "<p style='padding:30px'>Đã tắt. Có thể đóng cửa sổ này.</p>";
+  };
+} else {
+  $("#rowQuit").style.display = "none";
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+if(IS_IOS || matchMedia("(pointer:coarse)").matches) $("#kbdHint").style.display = "none";
+$("#ver").textContent = "Phiên bản 2026-12-17" + (IS_IOS ? " · iOS" : "");
+
+applyCfg();
+if(!SR) setStatus("Trình duyệt này không nhận giọng nói. Vẫn gõ chữ để dịch được.", "err");
+}
+</script>
+</body>
+</html>
